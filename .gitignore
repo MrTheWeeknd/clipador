@@ -1,0 +1,8 @@
+# Ignorar pastas de vídeos e zips
+uploads/
+cortes/
+
+# Ignorar o ambiente virtual e arquivos temporários do Python
+venv/
+__pycache__/
+*.pyc

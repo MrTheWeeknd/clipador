@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcador de Lances</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f7f6; color: #333333; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .top-nav { width: 100%; max-width: 600px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+        .nav-btn { color: #3498db; text-decoration: none; font-weight: 600; font-size: 14px; background-color: transparent; border: 2px solid #3498db; padding: 8px 16px; border-radius: 6px; transition: all 0.3s ease; }
+        .nav-btn:hover, .nav-btn.active { background-color: #3498db; color: white; }
+
+        .main-container { width: 100%; max-width: 500px; text-align: center; }
+        
+        button { border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; width: 100%; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        button:active { transform: scale(0.96); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        
+        #btn-inicio { background-color: #2ecc71; color: white; padding: 20px; font-size: 22px; margin-bottom: 20px; }
+        #btn-inicio:hover { background-color: #27ae60; }
+        
+        #btn-clipa { background-color: #e74c3c; color: white; font-size: 48px; height: 400px; display: none; box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3); letter-spacing: 2px; }
+        #btn-clipa:hover { background-color: #c0392b; }
+        
+        #btn-baixar { background-color: #34495e; color: white; padding: 15px; font-size: 18px; margin-top: 30px; display: none; }
+        #btn-baixar:hover { background-color: #2c3e50; }
+        
+        #status { margin-top: 25px; font-size: 16px; color: #7f8c8d; font-weight: 500; height: 24px; transition: color 0.3s ease; }
+
+        @media (max-width: 480px) {
+            .main-container { padding: 10px; }
+            .nav-btn { font-size: 12px; padding: 6px 12px; }
+            #btn-clipa { height: 250px; font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <a href="/" class="nav-btn">Processar Video</a>
+        <a href="/marcar" class="nav-btn active">Marcador</a>
+        <a href="/sortear" class="nav-btn">Sorteio de Times</a>
+    </div>
+
+    <div class="main-container">
+        <button id="btn-inicio" onclick="iniciarJogo()">Iniciar Partida</button>
+        <button id="btn-clipa" onclick="marcarLance()">SALVAR LANCE</button>
+        <button id="btn-baixar" onclick="baixarLances()">Encerrar e Baixar</button>
+        <div id="status">Aguardando inicio...</div>
+    </div>
+
+    <script>
+        let inicioJogo = null;
+        let lances = [];
+
+        function formatarTempo(milisegundos) {
+            let totalSegundos = Math.floor(milisegundos / 1000);
+            let horas = Math.floor(totalSegundos / 3600);
+            let minutos = Math.floor((totalSegundos % 3600) / 60);
+            let segundos = totalSegundos % 60;
+            return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+        }
+
+        function iniciarJogo() {
+            inicioJogo = new Date();
+            document.getElementById('btn-inicio').style.display = 'none';
+            document.getElementById('btn-clipa').style.display = 'block';
+            document.getElementById('btn-baixar').style.display = 'block';
+            document.getElementById('status').innerText = "Partida em andamento. Fique atento.";
+        }
+
+        function marcarLance() {
+            if (!inicioJogo) return;
+            let agora = new Date();
+            let diferenca = agora - inicioJogo;
+            let tempoFormatado = formatarTempo(diferenca);
+            
+            lances.push(tempoFormatado);
+            
+            let statusEl = document.getElementById('status');
+            statusEl.style.color = "#2ecc71";
+            statusEl.innerText = `Lance registrado em ${tempoFormatado}`;
+            
+            setTimeout(() => { 
+                statusEl.style.color = "#7f8c8d";
+                statusEl.innerText = "Partida em andamento. Fique atento."; 
+            }, 2000);
+        }
+
+        function baixarLances() {
+            if (lances.length === 0) {
+                alert("Nenhum lance foi registrado.");
+                return;
+            }
+            let conteudo = lances.join('\n');
+            let blob = new Blob([conteudo], { type: "text/plain" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "lances_da_pelada.txt";
+            link.click();
+        }
+    </script>
+</body>
+</html>
